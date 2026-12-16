@@ -124,24 +124,11 @@ object PasportStorage {
     }
 
     fun createInitialData(): PasportData {
-        val car = CarProfile(1L, "Mitsubishi L200 (Мимимишка)", "", "Архив", 90000)
-        val archDate = "Архив (до 15.12.2026)"
-        val recs = listOf(
-            ServiceRecord(101L, 1L, archDate, 95800, WorkCategory.OIL_FILTERS, "Замена масла"),
-            ServiceRecord(102L, 1L, archDate, 99110, WorkCategory.CHASSIS, "Замена рессор"),
-            ServiceRecord(103L, 1L, archDate, 99940, WorkCategory.ENGINE, "Замена ремней"),
-            ServiceRecord(104L, 1L, archDate, 101200, WorkCategory.WHEELS, "Колёса от МДВ"),
-            ServiceRecord(105L, 1L, archDate, 107240, WorkCategory.OIL_FILTERS, "Замена масла"),
-            ServiceRecord(106L, 1L, archDate, 112000, WorkCategory.CHASSIS, "Замена крестовины"),
-            ServiceRecord(107L, 1L, archDate, 120000, WorkCategory.OIL_FILTERS, "Замена масла"),
-            ServiceRecord(108L, 1L, archDate, 128000, WorkCategory.BRAKES, "Задние колодки"),
-            ServiceRecord(109L, 1L, archDate, 129000, WorkCategory.CHASSIS, "Левая внутренняя граната"),
-            ServiceRecord(110L, 1L, archDate, 129000, WorkCategory.CHASSIS, "Пыльник правой внутренней гранаты"),
-            ServiceRecord(111L, 1L, archDate, 131000, WorkCategory.CHASSIS, "Правая внутренняя граната"),
-            ServiceRecord(112L, 1L, archDate, 133000, WorkCategory.ELECTRICS, "Кондиционер"),
-            ServiceRecord(113L, 1L, archDate, 133000, WorkCategory.OIL_FILTERS, "Замена масла"),
-            ServiceRecord(114L, 1L, archDate, 133000, WorkCategory.OIL_FILTERS, "Фильтр топливный")
+        return PasportData(
+            darkTheme = false,
+            selectedCarId = null,
+            cars = emptyList(),
+            records = emptyList()
         )
-        return PasportData(false, 1L, listOf(car), recs)
     }
 }
