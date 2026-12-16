@@ -151,7 +151,23 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                         }
                     }
                 }
-
+                if (selectedCar == null) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text("Добро пожаловать в Сервисный паспорт!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Добавьте свой автомобиль в гараж или загрузите сохранённую резервную копию через кнопку «Поделиться» вверху.", style = MaterialTheme.typography.bodyMedium)
+                            Button(onClick = { showGarageDialog = true }) {
+                                Text("Добавить автомобиль")
+                            }
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
