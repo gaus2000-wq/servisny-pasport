@@ -181,7 +181,7 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                     }
                 )
 
-                LazyColumn(
+       LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 84.dp)
@@ -211,23 +211,20 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                             }
                         }
                     }
-                        Text(extra, style = MaterialTheme.typography.bodySmall)
+                    item {
+                        Text(
+                            text = "Разработчик: просто Паша",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
-            item {
-                Text(
-                    text = "Разработчик: просто Паша",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            
-               }
-            }
+        }
         
  if (showAddRecord && selectedCar != null) {
             val fixedDate = remember { PasportDate.systemToday() }
