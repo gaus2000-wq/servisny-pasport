@@ -211,6 +211,24 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                             }
                         }
                     }
+                        Text(extra, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            item {
+                Text(
+                    text = "Разработчик: просто Паша",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}                    
                 }
             }
         }
