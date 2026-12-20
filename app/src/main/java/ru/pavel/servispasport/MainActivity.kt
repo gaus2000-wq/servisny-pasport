@@ -225,11 +225,8 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-        }
-    }
-}                    
-                }
+            
+               }
             }
         }
  if (showAddRecord && selectedCar != null) {
