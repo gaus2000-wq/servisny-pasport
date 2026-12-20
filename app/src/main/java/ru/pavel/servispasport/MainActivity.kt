@@ -228,7 +228,7 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
             
                }
             }
-        }
+        
  if (showAddRecord && selectedCar != null) {
             val fixedDate = remember { PasportDate.systemToday() }
             var mileageText by remember { mutableStateOf("") }
