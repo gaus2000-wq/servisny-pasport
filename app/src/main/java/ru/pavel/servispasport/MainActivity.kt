@@ -161,9 +161,14 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text("Добро пожаловать в Сервисный паспорт!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("Добавьте свой автомобиль в гараж или загрузите сохранённую резервную копию через кнопку «Поделиться» вверху.", style = MaterialTheme.typography.bodyMedium)
-                            Button(onClick = { showGarageDialog = true }) {
-                                Text("Добавить автомобиль")
+                            Text("Добавьте свой автомобиль в гараж или загрузите сохранённую резервную копию с другого телефона.", style = MaterialTheme.typography.bodyMedium)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { showGarageDialog = true }) {
+                                    Text("Добавить авто")
+                                }
+                                OutlinedButton(onClick = { showExportDialog = true }) {
+                                    Text("Загрузить базу")
+                                }
                             }
                         }
                     }
@@ -342,7 +347,7 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
             )
         }
 
-        if (showExportDialog && selectedCar != null) {
+        if (showExportDialog) {
             var includeCost by remember { mutableStateOf(false) }
             var importJson by remember { mutableStateOf("") }
             AlertDialog(
@@ -350,22 +355,32 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                 title = { Text("Экспорт и перенос паспорта") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = includeCost, onCheckedChange = { includeCost = it })
-                            Text("Включить цены в отчёт")
+                        if (selectedCar != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = includeCost, onCheckedChange = { includeCost = it })
+                                Text("Включить цены в отчёт")
+                            }
+                            Button(onClick = {
+                                val allCarRecords = data.records
+                                    .filter { it.carId == selectedCar.id }
+                                    .sortedByDescending { it.mileage }
+                                val rep = PasportStorage.formatReadableReport(selectedCar, allCarRecords, includeCost)
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                cm.setPrimaryClip(ClipData.newPlainText("ServisnyPasport", rep))
+                                Toast.makeText(context, "Паспорт для покупателя скопирован", Toast.LENGTH_SHORT).show()
+                            }) { Text("Скопировать паспорт (текст)") }
+                            OutlinedButton(onClick = {
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                cm.setPrimaryClip(ClipData.newPlainText("ServisnyPasportBackup", PasportStorage.toJson(data)))
+                                Toast.makeText(context, "Полная база скопирована", Toast.LENGTH_SHORT).show()
+                            }) { Text("Копировать базу для переноса") }
                         }
-                        Button(onClick = {
-                            val rep = PasportStorage.formatReadableReport(selectedCar, carRecords, includeCost)
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("ServisnyPasport", rep))
-                            Toast.makeText(context, "Паспорт для покупателя скопирован", Toast.LENGTH_SHORT).show()
-                        }) { Text("Скопировать паспорт (текст)") }
-                        OutlinedButton(onClick = {
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("ServisnyPasportBackup", PasportStorage.toJson(data)))
-                            Toast.makeText(context, "Полная база скопирована", Toast.LENGTH_SHORT).show()
-                        }) { Text("Копировать базу для переноса") }
-                        OutlinedTextField(value = importJson, onValueChange = { importJson = it }, modifier = Modifier.fillMaxWidth().height(90.dp), label = { Text("Вставить базу с другого телефона") })
+                        OutlinedTextField(
+                            value = importJson,
+                            onValueChange = { importJson = it },
+                            modifier = Modifier.fillMaxWidth().height(90.dp),
+                            label = { Text("Вставить базу с другого телефона") }
+                        )
                     }
                 },
                 confirmButton = {
