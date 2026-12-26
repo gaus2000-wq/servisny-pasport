@@ -39,12 +39,12 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun ServisnyPasportApp() {
     val context = LocalContext.current
-    var data by remember { mutableStateOf(PasportStorage.load(context)) }
-    var searchQuery by remember { mutableStateOf("") }
-    var showAddRecord by remember { mutableStateOf(false) }
-    var showGarageDialog by remember { mutableStateOf(false) }
-    var showExportDialog by remember { mutableStateOf(false) }
-    var pendingVoice by remember { mutableStateOf<((String) -> Unit)?>(null) }
+    var data by remember { (PasportStorage.load(context)) }
+    var searchQuery by remember { ("") }
+    var showAddRecord by remember { (false) }
+    var showGarageDialog by remember { (false) }
+    var showExportDialog by remember { (false) }
+    var pendingVoice by remember { <((String) -> Unit)?>(null) }
 
     val voiceLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -140,7 +140,11 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(car.model, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            if (car.vin.isNotBlank()) Text("VIN: ${car.vin}", style = MaterialTheme.typography.bodySmall)
+                            val idInfo = listOfNotNull(
+                            car.plateNumber.takeIf { it.isNotBlank() }?.let { "Госномер: $it" },
+                            car.vin.takeIf { it.isNotBlank() }?.let { "VIN: $it" }
+                                   ).joinToString(" • ")
+                       if (idInfo.isNotBlank()) Text(idInfo, style = MaterialTheme.typography.bodySmall)
                             val maxKm = carRecords.maxOfOrNull { it.mileage } ?: car.purchaseMileage
                             Text(
                                 "Покупка: ${car.purchaseDate} (${car.purchaseMileage} км) • Последний пробег: $maxKm км",
@@ -233,13 +237,13 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
         
  if (showAddRecord && selectedCar != null) {
             val fixedDate = remember { PasportDate.systemToday() }
-            var mileageText by remember { mutableStateOf("") }
-            var category by remember { mutableStateOf(WorkCategory.OIL_FILTERS) }
-            var desc by remember { mutableStateOf("") }
-            var partNum by remember { mutableStateOf("") }
-            var costText by remember { mutableStateOf("") }
-            var isSelf by remember { mutableStateOf(true) }
-            var stoName by remember { mutableStateOf("") }
+            var mileageText by remember { ("") }
+            var category by remember { (WorkCategory.OIL_FILTERS) }
+            var desc by remember { ("") }
+            var partNum by remember { ("") }
+            var costText by remember { ("") }
+            var isSelf by remember { (true) }
+            var stoName by remember { ("") }
 
             AlertDialog(
                 onDismissRequest = { showAddRecord = false },
@@ -295,10 +299,11 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
         }
 
         if (showGarageDialog) {
-            var model by remember { mutableStateOf("") }
-            var vin by remember { mutableStateOf("") }
-            var buyDate by remember { mutableStateOf(PasportDate.systemToday()) }
-            var buyKm by remember { mutableStateOf("") }
+            var model by remember { ("") }
+            var vin by remember { ("") }
+            var plate by remember { mutableStateOf("") }
+            var buyDate by remember { (PasportDate.systemToday()) }
+            var buyKm by remember { ("") }
 
             AlertDialog(
                 onDismissRequest = { showGarageDialog = false },
@@ -324,6 +329,7 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                         Text("Добавить машину:", style = MaterialTheme.typography.labelMedium)
                         OutlinedTextField(value = model, onValueChange = { model = it }, label = { Text("Модель (например, ВАЗ-2101)") }, singleLine = true)
                         OutlinedTextField(value = vin, onValueChange = { vin = it }, label = { Text("VIN-номер") }, singleLine = true)
+                        OutlinedTextField(value = plate, onValueChange = { plate = it }, label = { Text("Госномер") }, singleLine = true)
                         OutlinedTextField(value = buyDate, onValueChange = { buyDate = it }, label = { Text("Дата покупки") }, singleLine = true)
                         OutlinedTextField(value = buyKm, onValueChange = { buyKm = it }, label = { Text("Пробег при покупке (км)") }, singleLine = true)
                     }
@@ -337,6 +343,7 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                                 vin = vin.trim().uppercase(),
                                 purchaseDate = buyDate.trim(),
                                 purchaseMileage = buyKm.trim().toIntOrNull() ?: 0
+                                plateNumber = plate.trim().uppercase()
                             )
                             updateData(data.copy(cars = data.cars + newCar, selectedCarId = newCar.id))
                             showGarageDialog = false
@@ -348,8 +355,8 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
         }
 
         if (showExportDialog) {
-            var includeCost by remember { mutableStateOf(false) }
-            var importJson by remember { mutableStateOf("") }
+            var includeCost by remember { (false) }
+            var importJson by remember { ("") }
             AlertDialog(
                 onDismissRequest = { showExportDialog = false },
                 title = { Text("Экспорт и перенос паспорта") },
@@ -386,7 +393,7 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
             confirmButton = {
                 TextButton(onClick = {
                     try {
-                        val imported = parseAnyImport(importJson, data)
+                        val imported = PasportStorage.parseAnyImport(importJson, data)
                         updateData(imported)
                         showExportDialog = false
                         Toast.makeText(context, "Паспорт загружен", Toast.LENGTH_SHORT).show()
