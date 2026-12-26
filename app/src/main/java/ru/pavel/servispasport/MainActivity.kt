@@ -237,13 +237,13 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
         
  if (showAddRecord && selectedCar != null) {
             val fixedDate = remember { PasportDate.systemToday() }
-            var mileageText by remember { ("") }
-            var category by remember { (WorkCategory.OIL_FILTERS) }
-            var desc by remember { ("") }
-            var partNum by remember { ("") }
-            var costText by remember { ("") }
-            var isSelf by remember { (true) }
-            var stoName by remember { ("") }
+            var mileageText by remember { mutableStateOf("") }
+            var category by remember { mutableStateOf(WorkCategory.OIL_FILTERS) }
+            var desc by remember { mutableStateOf("") }
+            var partNum by remember { mutableStateOf("") }
+            var costText by remember { mutableStateOf("") }
+            var isSelf by remember { mutableStateOf(true) }
+            var stoName by remember { mutableStateOf("") }
 
             AlertDialog(
                 onDismissRequest = { showAddRecord = false },
