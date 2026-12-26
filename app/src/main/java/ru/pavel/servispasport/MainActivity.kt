@@ -383,17 +383,18 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                         )
                     }
                 },
-                confirmButton = {
-                    TextButton(onClick = {
-                        try {
-                            updateData(PasportStorage.fromJson(importJson))
-                            showExportDialog = false
-                            Toast.makeText(context, "База загружена", Toast.LENGTH_SHORT).show()
-                        } catch (_: Exception) {
-                            Toast.makeText(context, "Неверный формат", Toast.LENGTH_SHORT).show()
-                        }
-                    }) { Text("Загрузить") }
-                },
+            confirmButton = {
+                TextButton(onClick = {
+                    try {
+                        val imported = parseAnyImport(importJson, data)
+                        updateData(imported)
+                        showExportDialog = false
+                        Toast.makeText(context, "Паспорт загружен", Toast.LENGTH_SHORT).show()
+                    } catch (_: Exception) {
+                        Toast.makeText(context, "Неверный формат", Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text("Загрузить") }
+            },
                 dismissButton = { TextButton(onClick = { showExportDialog = false }) { Text("Закрыть") } }
             )
         }
