@@ -40,6 +40,7 @@ object PasportStorage {
             o.put("vin", c.vin)
             o.put("purchaseDate", c.purchaseDate)
             o.put("purchaseMileage", c.purchaseMileage)
+			o.put("plateNumber", c.plateNumber)
             carsArr.put(o)
         }
         root.put("cars", carsArr)
@@ -111,6 +112,7 @@ object PasportStorage {
         sb.appendLine("СЕРВИСНЫЙ ПАСПОРТ АВТОМОБИЛЯ")
         sb.appendLine("Автомобиль: ${car.model}")
         if (car.vin.isNotBlank()) sb.appendLine("VIN: ${car.vin}")
+	    if (car.plateNumber.isNotBlank()) sb.appendLine("Госномер: ${car.plateNumber}")
         if (car.purchaseDate.isNotBlank()) sb.appendLine("Дата покупки: ${car.purchaseDate}")
         sb.appendLine("Пробег при покупке: ${car.purchaseMileage} км")
         sb.appendLine("----------------------------------------")
