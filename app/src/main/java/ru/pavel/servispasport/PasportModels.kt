@@ -16,10 +16,11 @@ enum class WorkCategory(val title: String) {
 
 data class CarProfile(
     val id: Long,
-    val model: String,          // Марка и модель (например, Mitsubishi L200)
-    val vin: String,            // VIN-номер
-    val purchaseDate: String,   // Дата покупки
-    val purchaseMileage: Int    // Пробег при покупке (км)
+    val model: String,
+    val vin: String,
+    val purchaseDate: String,
+    val purchaseMileage: Int,
+    val plateNumber: String = ""
 )
 
 data class ServiceRecord(
