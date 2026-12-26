@@ -38,13 +38,13 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServisnyPasportApp() {
-        var mileageText by remember { mutableStateOf("") }
-        var category by remember { mutableStateOf(WorkCategory.OIL_FILTERS) }
-        var desc by remember { mutableStateOf("") }
-        var partNum by remember { mutableStateOf("") }
-        var costText by remember { mutableStateOf("") }
-        var isSelf by remember { mutableStateOf(true) }
-        var stoName by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    var data by remember { mutableStateOf(PasportStorage.load(context)) }
+    var searchQuery by remember { mutableStateOf("") }
+    var showAddRecord by remember { mutableStateOf(false) }
+    var showGarageDialog by remember { mutableStateOf(false) }
+    var showExportDialog by remember { mutableStateOf(false) }
+    var pendingVoice by remember { mutableStateOf<((String) -> Unit)?>(null) }
 
     val voiceLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
