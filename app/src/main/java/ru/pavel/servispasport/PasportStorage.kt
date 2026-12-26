@@ -7,7 +7,59 @@ import java.io.File
 
 object PasportStorage {
     private const val FILE_NAME = "servisny_pasport_db.json"
-
+	
+fun parseAnyImport(raw: String, current: PasportData): PasportData {
+        val text = raw.trim()
+        if (text.startsWith("{")) return fromJson(text)
+        var mdl = ""; var vCode = ""; var pNum = ""; var bDate = ""; var bKm = 0
+        val rows = mutableListOf<Triple<Int, String, String>>()
+        for (ln in text.lines().map { it.trim() }.filter { it.isNotEmpty() }) {
+            when {
+                ln.startsWith("Автомобиль:") -> mdl = ln.substringAfter(":").trim()
+                ln.startsWith("VIN:") -> vCode = ln.substringAfter(":").trim().uppercase()
+                ln.startsWith("Госномер:") -> pNum = ln.substringAfter(":").trim().uppercase()
+                ln.startsWith("Дата покупки:") -> bDate = ln.substringAfter(":").trim()
+                ln.startsWith("Пробег при покупке:") -> bKm = ln.substringAfter(":").filter { it.isDigit() }.toIntOrNull() ?: 0
+                ln.contains("|") && ln.contains("км") -> {
+                    val p = ln.split("|").map { it.trim() }
+                    val kmVal = p.getOrNull(0)?.filter { it.isDigit() }?.toIntOrNull() ?: 0
+                    if (p.size >= 3 && kmVal > 0) rows.add(Triple(kmVal, p[1], p.drop(2).joinToString(" | ")))
+                }
+            }
+        }
+        require(mdl.isNotBlank() || rows.isNotEmpty())
+        val normP = pNum.replace(" ", "")
+        val match = current.cars.find {
+            (vCode.isNotBlank() && it.vin.equals(vCode, true)) ||
+            (vCode.isBlank() && normP.isNotBlank() && it.plateNumber.replace(" ", "").equals(normP, true)) ||
+            (vCode.isBlank() && normP.isBlank() && it.model.equals(mdl, true))
+        }
+        val cid = match?.id ?: System.currentTimeMillis()
+        val carObj = CarProfile(cid, mdl.ifBlank { match?.model ?: "Авто" }, vCode.ifBlank { match?.vin ?: "" }, bDate.ifBlank { match?.purchaseDate ?: "" }, if (bKm > 0) bKm else (match?.purchaseMileage ?: 0), pNum.ifBlank { match?.plateNumber ?: "" })
+        val recs = rows.mapIndexed { idx, (km, dt, rest) ->
+            val dPos = rest.lastIndexOf("—")
+            val lSide = if (dPos > 0) rest.substring(0, dPos).trim() else rest
+            val rSide = if (dPos > 0) rest.substring(dPos + 1).trim() else "Сам"
+            val costV = Regex("""\((\d+)\s*руб\.\)""").find(rSide)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+            val who = rSide.replace(Regex("""\(\d+\s*руб\.\)"""), "").trim()
+            val self = who.equals("Сам", true) || who.isBlank()
+            val part = Regex("""\[арт\.\s*([^\]]+)\]""").find(lSide)?.groupValues?.get(1)?.trim() ?: ""
+            val desc = lSide.replace(Regex("""\[арт\.\s*[^\]]+\]"""), "").trim()
+            val low = desc.lowercase()
+            val cat = when {
+                "масл" in low || "фильтр" in low -> WorkCategory.OIL_FILTERS
+                "грм" in low || "ремен" in low || "двиг" in low -> WorkCategory.ENGINE
+                "тормоз" in low || "колод" in low || "диск" in low -> WorkCategory.BRAKES
+                "рессор" in low || "аморт" in low || "шрус" in low || "шаров" in low || "подшип" in low -> WorkCategory.CHASSIS
+                "аккум" in low || "свеч" in low || "генерат" in low || "ламп" in low -> WorkCategory.ELECTRICS
+                "шин" in low || "колес" in low || "резин" in low -> WorkCategory.WHEELS
+                else -> WorkCategory.OTHER
+            }
+            ServiceRecord(cid + idx + 1L, cid, dt, km, cat, desc, part, costV, self, if (self) "" else who)
+        }
+        val nextCars = if (match != null) current.cars.map { if (it.id == cid) carObj else it } else current.cars + carObj
+        return current.copy(selectedCarId = cid, cars = nextCars, records = current.records.filterNot { it.carId == cid } + recs)
+    }
     fun load(context: Context): PasportData {
         val file = File(context.filesDir, FILE_NAME)
         if (!file.exists()) {
