@@ -38,13 +38,13 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServisnyPasportApp() {
-    val context = LocalContext.current
-    var data by remember { (PasportStorage.load(context)) }
-    var searchQuery by remember { ("") }
-    var showAddRecord by remember { (false) }
-    var showGarageDialog by remember { (false) }
-    var showExportDialog by remember { (false) }
-    var pendingVoice by remember { <((String) -> Unit)?>(null) }
+        var mileageText by remember { mutableStateOf("") }
+        var category by remember { mutableStateOf(WorkCategory.OIL_FILTERS) }
+        var desc by remember { mutableStateOf("") }
+        var partNum by remember { mutableStateOf("") }
+        var costText by remember { mutableStateOf("") }
+        var isSelf by remember { mutableStateOf(true) }
+        var stoName by remember { mutableStateOf("") }
 
     val voiceLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -299,11 +299,11 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
         }
 
         if (showGarageDialog) {
-            var model by remember { ("") }
-            var vin by remember { ("") }
-            var plate by remember { mutableStateOf("") }
-            var buyDate by remember { (PasportDate.systemToday()) }
-            var buyKm by remember { ("") }
+        var model by remember { mutableStateOf("") }
+        var vin by remember { mutableStateOf("") }
+        var plate by remember { mutableStateOf("") }
+        var buyDate by remember { mutableStateOf(PasportDate.systemToday()) }
+        var buyKm by remember { mutableStateOf("") }
 
             AlertDialog(
                 onDismissRequest = { showGarageDialog = false },
@@ -342,7 +342,7 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
                                 model = model.trim(),
                                 vin = vin.trim().uppercase(),
                                 purchaseDate = buyDate.trim(),
-                                purchaseMileage = buyKm.trim().toIntOrNull() ?: 0
+                                purchaseMileage = buyKm.trim().toIntOrNull() ?: 0,
                                 plateNumber = plate.trim().uppercase()
                             )
                             updateData(data.copy(cars = data.cars + newCar, selectedCarId = newCar.id))
@@ -355,8 +355,8 @@ val selectedCar = data.cars.find { it.id == data.selectedCarId } ?: data.cars.fi
         }
 
         if (showExportDialog) {
-            var includeCost by remember { (false) }
-            var importJson by remember { ("") }
+            var includeCost by remember { mutableStateOf(false) }
+            var importJson by remember { mutableStateOf("") }
             AlertDialog(
                 onDismissRequest = { showExportDialog = false },
                 title = { Text("Экспорт и перенос паспорта") },
